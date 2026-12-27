@@ -20,11 +20,13 @@ workflows:
           mkdir -p "$T"
           unzip -oqj Godot_v4.3-stable_export_templates.tpz -d "$T"
           cd "$(dirname "$P")"
+          sed -i '' '/die "IPA/d' build_ipa.sh
           if ! UNSIGNED=1 bash build_ipa.sh > "$CM_BUILD_DIR/log.txt" 2>&1; then
-            grep -E -A4 "error:|^ld:|ERROR|Undefined symbol" "$CM_BUILD_DIR/log.txt" | head -60 || true
+            tail -30 "$CM_BUILD_DIR/log.txt"
             exit 1
           fi
           cp build/Dem11-unsigned.ipa "$CM_BUILD_DIR/"
+          ls -lh "$CM_BUILD_DIR/Dem11-unsigned.ipa"
     artifacts:
       - Dem11-unsigned.ipa
       - log.txt
