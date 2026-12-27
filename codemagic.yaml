@@ -9,7 +9,9 @@ workflows:
       - name: Build IPA
         script: |
           set -e
-          unzip -oq Dem11.zip
+          find . -maxdepth 1 -iname '*.zip' -exec unzip -oq {} \;
+          P=$(find "$PWD" -name project.godot -not -path '*__MACOSX*' | head -1)
+          if [ -z "$P" ]; then echo "KHONG THAY project.godot"; ls -la; exit 1; fi
           U=https://github.com/godotengine/godot/releases/download/4.3-stable
           curl -fsSLO $U/Godot_v4.3-stable_macos.universal.zip
           curl -fsSLO $U/Godot_v4.3-stable_export_templates.tpz
@@ -17,7 +19,8 @@ workflows:
           T="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
           mkdir -p "$T"
           unzip -oqj Godot_v4.3-stable_export_templates.tpz -d "$T"
-          cd Dem11
+          cd "$(dirname "$P")"
           UNSIGNED=1 bash build_ipa.sh
+          cp build/Dem11-unsigned.ipa "$CM_BUILD_DIR/"
     artifacts:
-      - Dem11/build/Dem11-unsigned.ipa
+      - Dem11-unsigned.ipa
