@@ -1,0 +1,23 @@
+workflows:
+  ios:
+    name: Dem11 iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build IPA
+        script: |
+          set -e
+          unzip -oq Dem11.zip
+          U=https://github.com/godotengine/godot/releases/download/4.3-stable
+          curl -fsSLO $U/Godot_v4.3-stable_macos.universal.zip
+          curl -fsSLO $U/Godot_v4.3-stable_export_templates.tpz
+          unzip -oq Godot_v4.3-stable_macos.universal.zip -d /Applications
+          T="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
+          mkdir -p "$T"
+          unzip -oqj Godot_v4.3-stable_export_templates.tpz -d "$T"
+          cd Dem11
+          UNSIGNED=1 bash build_ipa.sh
+    artifacts:
+      - Dem11/build/Dem11-unsigned.ipa
